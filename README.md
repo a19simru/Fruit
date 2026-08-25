@@ -194,18 +194,13 @@ real-world use.**
 
 **Errors are asymmetric.** 33 rotten photographs were classified as fresh, versus
 12 the other way. For a consumer application the model is more likely to pass off
-spoiled fruit than to reject good fruit — the worse direction to err in.
+spoiled fruit than to reject good fruit — which is bad.
 
-**Only two classes.** An earlier version attempted a third "unripe" class, but
+**Only two classes.** We have considered only two classes for this project. An earlier version attempted a third "unripe" class, but
 those images came from a different source: 100% JPEG at a fixed 162 px width
 (search-result thumbnails), against 100% PNG at 520–840 px for fresh and rotten.
 A model can separate them on compression artifacts alone, without ever looking at
 the fruit, producing a high score that means nothing. Restoring the third class
 would require unripe images matched in format and resolution to the rest.
 
----
 
-## Requirements
-
-Python 3.9+, and the packages in [`requirements.txt`](requirements.txt).
-Runs on Apple Silicon (MPS), NVIDIA (CUDA) or CPU.
