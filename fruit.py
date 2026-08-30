@@ -20,7 +20,8 @@ from sklearn.metrics import (classification_report, confusion_matrix, ConfusionM
                              accuracy_score, f1_score, roc_auc_score)
 from tqdm import tqdm
 
-DATASET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+DATASET_DIR = os.path.join(PROJECT_DIR, "data")
 SOURCE_DIRS = [os.path.join(DATASET_DIR, "train"), os.path.join(DATASET_DIR, "test")]
 BATCH_SIZE = 32
 NUM_WORKERS = 0
@@ -32,7 +33,8 @@ LEARNING_RATE_HEAD = 1e-3
 LEARNING_RATE_BACKBONE = 1e-5
 LABEL_SMOOTHING = 0.05
 RANDOM_SEED = 42
-MODEL_DIR = "checkpoints"
+MODEL_DIR = os.path.join(PROJECT_DIR, "checkpoints")
+RESULTS_DIR = os.path.join(PROJECT_DIR, "results")
 
 CLASS_NAMES = ["fresh", "rotten"]
 NUM_CLASSES = 2
@@ -649,11 +651,13 @@ def main():
         verdict = "PASS" if control["test_acc"] < 0.65 else "FAIL - leakage suspected"
         print(f"\nPermutation control accuracy: {control['test_acc']:.4f}  ->  {verdict}")
 
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+
     disp = ConfusionMatrixDisplay(confusion_matrix=pooled_cm, display_labels=CLASS_NAMES)
     disp.plot(cmap="Blues", values_format="d")
     plt.title(f"Pooled out-of-fold ({len(oof_true)} photos) - acc {pooled_acc:.4f}")
     plt.tight_layout()
-    plt.savefig("confusion_matrix.png", dpi=300)
+    plt.savefig(os.path.join(RESULTS_DIR, "confusion_matrix.png"), dpi=300)
     plt.close()
 
     max_len = max(len(r["history"]["train_acc"]) for r in fold_results)
@@ -681,7 +685,7 @@ def main():
         plt.legend()
         plt.grid(alpha=0.3)
         plt.tight_layout()
-        plt.savefig(filename, dpi=300)
+        plt.savefig(os.path.join(RESULTS_DIR, filename), dpi=300)
         plt.close()
 
     report_dict = classification_report(oof_true, oof_pred, target_names=CLASS_NAMES,
@@ -730,15 +734,13 @@ def main():
         "baselines": baselines,
     }
 
-    with open("metrics.json", "w") as handle:
+    with open(os.path.join(RESULTS_DIR, "metrics.json"), "w") as handle:
         json.dump(metrics, handle, indent=2, default=float)
-
-    write_deck_numbers(metrics)
 
     print("\n" + "=" * 60)
     print("DONE")
     print("=" * 60)
-    print("Wrote metrics.json, deck_numbers.md, confusion_matrix.png, "
+    print("Wrote results/: metrics.json, confusion_matrix.png, "
           "accuracy_curve.png, loss_curve.png")
 
 if __name__ == "__main__":
